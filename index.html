@@ -373,11 +373,19 @@
         botUsername: "botdlyasfererra_bot",
         startParam: "vera_card",
         codeword: "вера",
-        defaultAudioSrc: "./Свет_фар_в_тёплой_мгле.mp3",
+        defaultAudioSrc: encodeURI("./Свет_фар_в_тёплой_мгле.mp3"),
         defaultAudioTitle: "Свет_фар_в_тёплой_мгле.mp3",
         defaultPhotos: [
-          { src: "./vera.jpg", caption: "Vera" },
-          { src: "./moment.jpg", caption: "moment" }
+          {
+            src: encodeURI("./Снимок экрана 2026-12-23 225113.png"),
+            fallbackSrc: "./vera.jpg",
+            caption: "Vera"
+          },
+          {
+            src: encodeURI("./Снимок экрана 2026-12-23 225119.png"),
+            fallbackSrc: "./moment.jpg",
+            caption: "moment"
+          }
         ],
         defaultNote:
           "Вера, я не стал заморачиваться с пафосом. Просто собрал это место для нас — чтоб трек лежал, фотки не терялись в чатах и был свой тихий угол. Ты для меня лучшая, правда. Заходи, когда захочется выдохнуть — я всегда рядом, если что-то нужно или просто нужна помощь, разберёмся вместе."
@@ -559,6 +567,11 @@
           }
 
           img.onerror = () => {
+            if (item.fallbackSrc && img.dataset.fallbackApplied !== "1") {
+              img.dataset.fallbackApplied = "1";
+              img.src = item.fallbackSrc;
+              return;
+            }
             img.style.opacity = "0.25";
           };
 
