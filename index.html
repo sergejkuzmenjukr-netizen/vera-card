@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Для Веры</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0c0c0d;
+      --card: #161514;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f2ede6;
+      --muted: #9e968b;
+      --accent: #d8a76a;
+      --accent-ink: #1a140d;
+      --polaroid-bg: #f6f3ee;
+      --polaroid-ink: #1b1917;
+      --danger: #d9776c;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 14px calc(44px + env(safe-area-inset-bottom, 0px));
+      background:
+        radial-gradient(circle at 50% -10%, rgba(216, 167, 106, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 2px 4px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .header span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .track-title {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    audio {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .file-btn {
+      position: relative;
+      overflow: hidden;
+      background: #23211f;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .file-btn input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-name {
+      flex: 1 1 140px;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: #100f0e;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 128px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-ghost {
+      background: #262422;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .polaroids {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .polaroid {
+      position: relative;
+      background: var(--polaroid-bg);
+      color: var(--polaroid-ink);
+      padding: 8px 8px 22px;
+      border-radius: 4px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      transform: rotate(var(--tilt, 0deg));
+    }
+
+    .polaroid:nth-child(odd) {
+      --tilt: -1.6deg;
+    }
+
+    .polaroid:nth-child(even) {
+      --tilt: 1.6deg;
+    }
+
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #222;
+    }
+
+    .polaroid .caption {
+      margin-top: 8px;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .polaroid .remove-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(12, 12, 13, 0.72);
+      color: #fff;
+      font-size: 13px;
+      line-height: 24px;
+    }
+
+    .polaroid .move-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .polaroid .move-btn {
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: rgba(27, 25, 23, 0.12);
+      color: var(--polaroid-ink);
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
+    .status.ok {
+      color: var(--accent);
+    }
+
+    .status.err {
+      color: var(--danger);
+    }
+
+    .note-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(216, 167, 106, 0.08);
+      border: 1px solid rgba(216, 167, 106, 0.25);
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>Для Веры</h1>
+      <span>тихий угол</span>
+    </header>
+
+    <!-- Аудиоплеер -->
+    <section class="panel">
+      <div class="track-title" id="trackTitle">Свет_фар_в_тёплой_мгле.mp3</div>
+      <audio id="audioPlayer" controls preload="metadata" src="./Свет_фар_в_тёплой_мгле.mp3"></audio>
+      <div class="row">
+        <label class="file-btn">
+          Выбор файла
+          <input type="file" id="audioInput" accept="audio/*" />
+        </label>
+        <span class="file-name" id="audioFileName">Свет_фар_в_тёплой_мгле.mp3</span>
+      </div>
+    </section>
+
+    <!-- Полароиды -->
+    <section class="panel">
+      <div class="row">
+        <label class="file-btn">
+          Выбор файла
+          <input type="file" id="photoInput" accept="image/*" />
+        </label>
+        <span class="file-name" id="photoFileName">Не выбран ни один файл</span>
+      </div>
+      <div class="row">
+        <input type="text" id="photoCaption" placeholder="Подпись" maxlength="60" style="flex: 1 1 160px;" />
+        <button type="button" class="btn-accent" id="addPhotoBtn">Добавить</button>
+      </div>
+      <div class="polaroids" id="polaroidsGrid"></div>
+    </section>
+
+    <!-- Скрытая записка -->
+    <section class="panel">
+      <div class="section-label">Скрытая записка</div>
+
+      <div id="unlockRow" class="row">
+        <input type="text" id="codewordInput" placeholder="Кодовое слово" style="flex: 1 1 160px;" />
+        <button type="button" class="btn-accent" id="unlockBtn">Открыть</button>
+      </div>
+
+      <div id="noteEditorWrap" class="hidden">
+        <textarea id="noteTextarea"></textarea>
+        <div class="row" style="margin-top: 10px;">
+          <button type="button" class="btn-accent" id="saveNoteBtn">Сохранить</button>
+          <button type="button" class="btn-ghost" id="closeNoteBtn">Закрыть</button>
+          <button type="button" class="btn-ghost" id="lockNoteBtn">Скрыть</button>
+        </div>
+      </div>
+
+      <div id="notePreviewWrap" class="hidden">
+        <div class="note-box" id="notePreviewText"></div>
+      </div>
+    </section>
+
+    <!-- Отправка -->
+    <section class="panel">
+      <div class="section-label">Отправка открытки</div>
+      <div class="row">
+        <button type="button" class="btn-accent" id="shareCardBtn" style="flex: 1 1 180px;">Поделиться открыткой</button>
+        <button type="button" class="btn-ghost" id="copyLinkBtn">Копировать ссылку</button>
+      </div>
+      <button type="button" class="btn-ghost" id="sendSummaryBtn">Отправить сводку в бот</button>
+      <div class="hint">
+        Ссылка ведёт в Mini App (локальные файлы из браузера на чужое устройство не переносятся — для них нужен хостинг/сервер).
+      </div>
+      <div class="status" id="statusText"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+
+      const CONFIG = {
+        botUsername: "botdlyasfererra_bot",
+        startParam: "vera_card",
+        codeword: "вера",
+        defaultAudioSrc: "./Свет_фар_в_тёплой_мгле.mp3",
+        defaultAudioTitle: "Свет_фар_в_тёплой_мгле.mp3",
+        defaultPhotos: [
+          { src: "./vera.jpg", caption: "Vera" },
+          { src: "./moment.jpg", caption: "moment" }
+        ],
+        defaultNote:
+          "Вера, я не стал заморачиваться с пафосом. Просто собрал это место для нас — чтоб трек лежал, фотки не терялись в чатах и был свой тихий угол. Ты для меня лучшая, правда. Заходи, когда захочется выдохнуть — я всегда рядом, если что-то нужно или просто нужна помощь, разберёмся вместе."
+      };
+
+      const STORAGE_KEYS = {
+        note: "our_space_note_v1",
+        photos: "our_space_photos_v1",
+        audioName: "our_space_audio_name_v1"
+      };
+
+      const DB_NAME = "our_space_media_db";
+      const STORE_NAME = "media";
+
+      function openMediaDB() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) return reject(new Error("IndexedDB недоступен"));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbSet(key, value) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put(value, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbGet(key) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbDelete(key) {
+        if (!key) return;
+        try {
+          const db = await openMediaDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+      }
+
+      function safeStorageGet(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function safeStorageSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      const audioPlayer = document.getElementById("audioPlayer");
+      const trackTitle = document.getElementById("trackTitle");
+      const audioInput = document.getElementById("audioInput");
+      const audioFileName = document.getElementById("audioFileName");
+
+      const photoInput = document.getElementById("photoInput");
+      const photoCaption = document.getElementById("photoCaption");
+      const photoFileName = document.getElementById("photoFileName");
+      const addPhotoBtn = document.getElementById("addPhotoBtn");
+      const polaroidsGrid = document.getElementById("polaroidsGrid");
+
+      const unlockRow = document.getElementById("unlockRow");
+      const codewordInput = document.getElementById("codewordInput");
+      const unlockBtn = document.getElementById("unlockBtn");
+      const noteEditorWrap = document.getElementById("noteEditorWrap");
+      const noteTextarea = document.getElementById("noteTextarea");
+      const notePreviewWrap = document.getElementById("notePreviewWrap");
+      const notePreviewText = document.getElementById("notePreviewText");
+      const saveNoteBtn = document.getElementById("saveNoteBtn");
+      const closeNoteBtn = document.getElementById("closeNoteBtn");
+      const lockNoteBtn = document.getElementById("lockNoteBtn");
+
+      const shareCardBtn = document.getElementById("shareCardBtn");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+      const sendSummaryBtn = document.getElementById("sendSummaryBtn");
+      const statusText = document.getElementById("statusText");
+
+      let pendingPhotoFile = null;
+      let objectUrls = [];
+      let currentAudioUrl = null;
+
+      function setStatus(msg, type) {
+        statusText.textContent = msg || "";
+        statusText.className = "status" + (type ? " " + type : "");
+      }
+
+      function revokeTempUrls() {
+        objectUrls.forEach((u) => URL.revokeObjectURL(u));
+        objectUrls = [];
+      }
+
+      function loadNoteText() {
+        const saved = safeStorageGet(STORAGE_KEYS.note);
+        return saved !== null && saved.trim() !== "" ? saved : CONFIG.defaultNote;
+      }
+
+      function loadPhotosMeta() {
+        const raw = safeStorageGet(STORAGE_KEYS.photos);
+        if (!raw) return CONFIG.defaultPhotos.slice();
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length ? parsed : CONFIG.defaultPhotos.slice();
+        } catch (_) {
+          return CONFIG.defaultPhotos.slice();
+        }
+      }
+
+      function savePhotosMeta(list) {
+        safeStorageSet(STORAGE_KEYS.photos, JSON.stringify(list));
+      }
+
+      function movePhoto(index, delta) {
+        const list = loadPhotosMeta();
+        const target = index + delta;
+        if (target < 0 || target >= list.length) return;
+        const [item] = list.splice(index, 1);
+        list.splice(target, 0, item);
+        savePhotosMeta(list);
+        renderPolaroids();
+      }
+
+      async function renderPolaroids() {
+        revokeTempUrls();
+        const items = loadPhotosMeta();
+        polaroidsGrid.innerHTML = "";
+
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          const card = document.createElement("div");
+          card.className = "polaroid";
+
+          const img = document.createElement("img");
+          img.alt = item.caption || "Фото";
+
+          if (item.idbKey) {
+            try {
+              const blob = await idbGet(item.idbKey);
+              if (blob instanceof Blob) {
+                const url = URL.createObjectURL(blob);
+                objectUrls.push(url);
+                img.src = url;
+              } else {
+                img.src = item.src || "";
+              }
+            } catch (_) {
+              img.src = item.src || "";
+            }
+          } else {
+            img.src = item.src || "";
+          }
+
+          img.onerror = () => {
+            img.style.opacity = "0.25";
+          };
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "remove-btn";
+          removeBtn.title = "Удалить";
+          removeBtn.textContent = "×";
+          removeBtn.addEventListener("click", async () => {
+            const list = loadPhotosMeta();
+            const removed = list[i];
+            const next = list.filter((_, idx) => idx !== i);
+            savePhotosMeta(next);
+            if (removed && removed.idbKey) {
+              await idbDelete(removed.idbKey);
+            }
+            await renderPolaroids();
+          });
+
+          const cap = document.createElement("div");
+          cap.className = "caption";
+          cap.textContent = item.caption || "";
+
+          const moveRow = document.createElement("div");
+          moveRow.className = "move-row";
+
+          const leftBtn = document.createElement("button");
+          leftBtn.type = "button";
+          leftBtn.className = "move-btn";
+          leftBtn.textContent = "←";
+          leftBtn.disabled = i === 0;
+          leftBtn.addEventListener("click", () => movePhoto(i, -1));
+
+          const rightBtn = document.createElement("button");
+          rightBtn.type = "button";
+          rightBtn.className = "move-btn";
+          rightBtn.textContent = "→";
+          rightBtn.disabled = i === items.length - 1;
+          rightBtn.addEventListener("click", () => movePhoto(i, 1));
+
+          moveRow.appendChild(leftBtn);
+          moveRow.appendChild(rightBtn);
+
+          card.appendChild(img);
+          card.appendChild(removeBtn);
+          card.appendChild(cap);
+          card.appendChild(moveRow);
+          polaroidsGrid.appendChild(card);
+        }
+      }
+
+      async function initAudio() {
+        const savedName = safeStorageGet(STORAGE_KEYS.audioName);
+        if (savedName) {
+          try {
+            const blob = await idbGet("custom_audio");
+            if (blob instanceof Blob) {
+              if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+              currentAudioUrl = URL.createObjectURL(blob);
+              audioPlayer.src = currentAudioUrl;
+              trackTitle.textContent = savedName;
+              audioFileName.textContent = savedName;
+              return;
+            }
+          } catch (_) {}
+        }
+        audioPlayer.src = CONFIG.defaultAudioSrc;
+        trackTitle.textContent = CONFIG.defaultAudioTitle;
+        audioFileName.textContent = CONFIG.defaultAudioTitle;
+      }
+
+      audioInput.addEventListener("change", async () => {
+        const file = audioInput.files && audioInput.files[0];
+        if (!file) return;
+        audioFileName.textContent = file.name;
+        trackTitle.textContent = file.name;
+
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+        if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = URL.createObjectURL(file);
+        audioPlayer.src = currentAudioUrl;
+
+        try {
+          await idbSet("custom_audio", file);
+          safeStorageSet(STORAGE_KEYS.audioName, file.name);
+          setStatus("Трек сохранён локально.", "ok");
+        } catch (_) {
+          setStatus("Трек загружен на текущую сессию.", "");
+        }
+      });
+
+      photoInput.addEventListener("change", () => {
+        const file = photoInput.files && photoInput.files[0];
+        pendingPhotoFile = file || null;
+        photoFileName.textContent = file ? file.name : "Не выбран ни один файл";
+      });
+
+      addPhotoBtn.addEventListener("click", async () => {
+        if (!pendingPhotoFile) {
+          setStatus("Сначала выбери фото.", "err");
+          return;
+        }
+        addPhotoBtn.disabled = true;
+        const caption = photoCaption.value.trim() || pendingPhotoFile.name.replace(/\.[^.]+$/, "");
+        const key = "photo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+        try {
+          await idbSet(key, pendingPhotoFile);
+          const list = loadPhotosMeta();
+          list.push({ idbKey: key, caption });
+          savePhotosMeta(list);
+
+          pendingPhotoFile = null;
+          photoInput.value = "";
+          photoFileName.textContent = "Не выбран ни один файл";
+          photoCaption.value = "";
+
+          await renderPolaroids();
+          setStatus("Карточка добавлена.", "ok");
+        } catch (err) {
+          setStatus("Не удалось сохранить фото: " + (err && err.message ? err.message : "ошибка"), "err");
+        } finally {
+          addPhotoBtn.disabled = false;
+        }
+      });
+
+      function openNoteEditor() {
+        noteTextarea.value = loadNoteText();
+        unlockRow.classList.add("hidden");
+        noteEditorWrap.classList.remove("hidden");
+        notePreviewWrap.classList.remove("hidden");
+        notePreviewText.textContent = noteTextarea.value;
+        setStatus("", "");
+      }
+
+      unlockBtn.addEventListener("click", () => {
+        const entered = codewordInput.value.trim().toLowerCase();
+        if (!CONFIG.codeword || entered === CONFIG.codeword) {
+          openNoteEditor();
+        } else {
+          setStatus("Неверное кодовое слово.", "err");
+        }
+      });
+
+      codewordInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") unlockBtn.click();
+      });
+
+      saveNoteBtn.addEventListener("click", () => {
+        const text = noteTextarea.value;
+        const ok = safeStorageSet(STORAGE_KEYS.note, text);
+        notePreviewText.textContent = text;
+        if (ok) {
+          setStatus("Записка сохранена.", "ok");
+        } else {
+          setStatus("Не удалось записать в хранилище браузера.", "err");
+        }
+      });
+
+      closeNoteBtn.addEventListener("click", () => {
+        noteEditorWrap.classList.add("hidden");
+        setStatus("Редактор закрыт.", "");
+      });
+
+      lockNoteBtn.addEventListener("click", () => {
+        noteEditorWrap.classList.add("hidden");
+        notePreviewWrap.classList.add("hidden");
+        unlockRow.classList.remove("hidden");
+        codewordInput.value = "";
+        setStatus("", "");
+      });
+
+      function getShareUrl() {
+        return `https://t.me/${CONFIG.botUsername}?startapp=${encodeURIComponent(CONFIG.startParam)}`;
+      }
+
+      async function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      copyLinkBtn.addEventListener("click", async () => {
+        const url = getShareUrl();
+        try {
+          const ok = await copyText(url);
+          setStatus(ok ? "Ссылка скопирована." : "Не удалось скопировать ссылку.", ok ? "ok" : "err");
+        } catch (_) {
+          setStatus("Не удалось скопировать ссылку.", "err");
+        }
+      });
+
+      shareCardBtn.addEventListener("click", async () => {
+        const url = getShareUrl();
+        const text = "Для Веры — тихий угол";
+        const shareLink = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+
+        if (tg && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(shareLink);
+          setStatus("Открыто окно отправки в Telegram.", "ok");
+          return;
+        }
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "Для Веры", text, url });
+            setStatus("Открытка отправлена.", "ok");
+            return;
+          } catch (_) {}
+        }
+        window.open(shareLink, "_blank", "noopener,noreferrer");
+      });
+
+      sendSummaryBtn.addEventListener("click", () => {
+        const photos = loadPhotosMeta();
+        const payload = {
+          track: trackTitle.textContent.trim(),
+          photosCount: photos.length,
+          captions: photos.map((p) => p.caption || "").slice(0, 20),
+          hasNote: Boolean(loadNoteText().trim())
+        };
+        const raw = JSON.stringify(payload);
+
+        if (raw.length > 4000) {
+          setStatus("Сводка слишком большая для sendData.", "err");
+          return;
+        }
+
+        if (tg && typeof tg.sendData === "function" && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          tg.sendData(raw);
+          setStatus("Сводка отправлена в бот.", "ok");
+        } else {
+          setStatus("sendData работает только при запуске Mini App с кнопки бота.", "err");
+        }
+      });
+
+      // Инициализация
+      noteTextarea.value = loadNoteText();
+      notePreviewText.textContent = noteTextarea.value;
+      initAudio();
+      renderPolaroids();
+    })();
+  </script>
+</body>
+</html>
